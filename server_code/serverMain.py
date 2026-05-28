@@ -61,7 +61,7 @@ def runQuaryTask(quaryText, outMode, user):
 
   quaryText += f'out {outMode};'
   print("Final queryText vlaue before handing to overpass library: "+quaryText)
-  api = overpass.API(timeout=999, debug=True)
+  api = overpass.API(user_agent="VisualOverpassAnvilApp/1.0 (justinolsen2007@gmail.com)", timeout=999, debug=True)
   response = api.get(quaryText, verbosity=outMode, responseformat="json", build=False)
 
   return uploudQueryDataOutput(response, user)
