@@ -38,9 +38,9 @@ def has_tag(list, includeTypes, parentStructLists):
     key = tag.get("key")
     is_not = tag.get("not", False)
     if is_not:
-      quary += f'[!{key}]'
+      quary += f'[!"{key}"]'
     else:
-      quary += f'[{key}]'
+      quary += f'["{key}"]'
   return quary#addTypeFilter(includeTypes, quary)
 
 def last_modified(ruleList, includeTypes, parentStructLists):
