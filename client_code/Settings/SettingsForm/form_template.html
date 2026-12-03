@@ -1,0 +1,13 @@
+<anvil-form container="ColumnPanel">
+  <anvil-component type="m3._Components.Heading" name="heading_1" prop:text="Settings" prop:align="left" prop:icon="" prop:scale="small" prop:style="headline" prop:icon_size="24" prop:spacing='{"padding":["0",null,"0",null],"margin":["0",null,"5",null]}' container:grid_position="YUQPNZ,ZHDVVB" container:full_width_row="false"></anvil-component>
+  <anvil-component type="m3._Components.Card" name="card_1" container:grid_position="RYGNBQ,TFEUXR">
+    <anvil-component type="m3._Components.Card.CardContentContainer" name="card_content_container_1" container:slot="card-content-slot">
+      <anvil-component type="m3._Components.Text" name="text_1" prop:text="General" prop:scale="large" prop:style="body" container:slot="card-content-container-slot"></anvil-component>
+      <anvil-component type="Spacer" name="spacer_1" container:slot="card-content-container-slot"></anvil-component>
+      <anvil-component type="ColumnPanel" name="column_panel_1" container:slot="card-content-container-slot">
+        <anvil-component type="m3._Components.Text" name="text_3" prop:text="Overpass Server" prop:style="body" container:grid_position="KYZPWO,BHFNZF"></anvil-component>
+        <anvil-component type="anvil_extras.Autocomplete" name="autocomplete_1" container:grid_position="KYZPWO,GLAIMM"></anvil-component>
+      </anvil-component>
+    </anvil-component>
+  </anvil-component>
+</anvil-form>

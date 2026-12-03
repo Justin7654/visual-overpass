@@ -1,3 +1,4 @@
+# This module handles retreival of the tag autocompetion
 import anvil.server
 from anvil_extras.non_blocking import call_async
 
