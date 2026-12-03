@@ -3,6 +3,7 @@ import anvil.tables as tables
 from anvil.tables import app_tables
 import anvil.server
 import time
+from compression import zstd
 
 @anvil.server.callable(require_user=True)
 def getUserRulesets():
@@ -114,9 +115,9 @@ def renew_session(): #Cliant can call this every once in a while to prevent the 
 #Input: Uncompressed bytestring
 #Output: BlobMedia of compressed bytes (application/zstd)
 def compress_bytes(byteData):
-  import pyzstd
+  #import pyzstd
   startTime = time.time()
-  compressed = pyzstd.compress(byteData) #Eligable for training?
+  compressed = zstd.compress(byteData)#pyzstd.compress(byteData) #Eligable for training?
   totalTime = (time.time() - startTime)*1000
   print(f'Compress took {totalTime:.0f}ms')
   #Calculate saved amount
@@ -127,8 +128,8 @@ def compress_bytes(byteData):
 #Input: BlobMedia of compressed bytes (application/zstd)
 #Output: Uncompressed bytestring
 def decompress_to_bytes(blobMedia):
-  import pyzstd
-  original = pyzstd.decompress(blobMedia.get_bytes())
+  #import pyzstd
+  original = zstd.decompress(blobMedia.get_bytes()) #pyzstd.decompress(blobMedia.get_bytes())
   return original
 
 def compress_dict(data):
