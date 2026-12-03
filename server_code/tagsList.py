@@ -2,11 +2,15 @@ import anvil.server
 
 @anvil.server.callable
 def getKeyList():
+  print("Importing taginfo")
   import taginfo
+  print("Querying taginfo...")
   page1 = taginfo.query.get_page_of_all_keys_with_wiki_page(1)
   page2 = taginfo.query.get_page_of_all_keys_with_wiki_page(2)
+  print("Got query results")
   keys = page1+page2
   keys = [item['key'] for item in keys if 'key' in item]
+  print("Returned query results")
   return keys
 
 @anvil.server.callable

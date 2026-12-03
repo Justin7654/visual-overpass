@@ -15,8 +15,9 @@ def tryGetKeyList():
     keyList = result
     print("Got keylist")
     
-  def _ErrorHandler():
-    print("Error getting key list")
+  def _ErrorHandler(err):
+    print("Error getting key list! ",err)
+    #anvil.alert("Anvil server call error occured when trying to retrieve autocomplete keys. Autocomplete may not function\n"+str(err))
   #Call the server function with non blocking
   call_async("getKeyList").on_result(_ResultHandler, _ErrorHandler)
 
@@ -35,7 +36,7 @@ def getValueList(key):
       valueLists[key] = anvil.server.call_s("getValueListForKey", key)
     return valueLists[key]
   except anvil.server.ExecutionTerminatedError as err:
-    print("Error getting value list! "+err);
+    print("Error getting value list!",err)
 
 #Need to put inside a try statement or else designer wont work in forms where this is imported
 if len(keyList) == 0:
