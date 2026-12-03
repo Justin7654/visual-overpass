@@ -16,10 +16,7 @@ class Home(HomeTemplate):
     self.serverFails = 0
     self.buttonsBlocked = False
     if local_storage.get("visited") is None and anvil.users.get_user() is None:
-      anvil.alert("You are about to be prompted with a login prompt using Anvil's built-in system. "+
-                 "This is optional and will allow your rulesets to be saved between sessions. If you do not want to log in, "+
-                 "Click anywhere in the background to dismiss it.")
-      anvil.users.login_with_form(allow_cancel=True, allow_remembered=True, remember_by_default=True)
+      # anvil.users.login_with_form(allow_cancel=True, allow_remembered=True, remember_by_default=True)
       if anvil.users.get_user() is None:
         anvil.alert("Loading in anomalous mode. To login in the future, click the "+
                    "profile icon on the top right of the home screen.")
