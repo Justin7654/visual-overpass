@@ -1,10 +1,12 @@
 # This module handles retreival of the tag autocompetion
 import anvil.server
 from anvil_extras.non_blocking import call_async
+from anvil_extras.non_blocking import defer
 
 keyList = {}
 valueLists = {}
 
+tryGetKeyListBackoff = 1
 def tryGetKeyList():
   if len(keyList) > 0:
     return print("Attempt to get key list when its already loaded!")
@@ -12,12 +14,18 @@ def tryGetKeyList():
   #Handlers
   def _ResultHandler(result):
     global keyList
+    global tryGetKeyListBackoff
     keyList = result
+    tryGetKeyListBackoff = 1
     print("Got keylist")
     
   def _ErrorHandler(err):
+    global tryGetKeyListBackoff
     print("Error getting key list! ",err)
+    defer(tryGetKeyList, tryGetKeyListBackoff)
+    tryGetKeyListBackoff *= 2
     #anvil.alert("Anvil server call error occured when trying to retrieve autocomplete keys. Autocomplete may not function\n"+str(err))
+    
   #Call the server function with non blocking
   call_async("getKeyList").on_result(_ResultHandler, _ErrorHandler)
 

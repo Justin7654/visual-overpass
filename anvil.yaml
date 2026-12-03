@@ -17,6 +17,42 @@ db_schema:
     indexes: []
     server: full
     title: data_output
+  taginfo_keys_cache:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      client_hidden: false
+      name: timestamp
+      type: datetime
+    - admin_ui: {order: 1, width: 200}
+      client_hidden: false
+      name: data
+      type: media
+    - admin_ui: {order: -1, width: 200}
+      client_hidden: false
+      name: active
+      type: bool
+    indexes: []
+    server: full
+    title: taginfo_keys_cache
+  taginfo_values_cache:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      client_hidden: false
+      name: timestamp
+      type: datetime
+    - admin_ui: {order: 1, width: 200}
+      client_hidden: false
+      name: keyName
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      client_hidden: false
+      name: data
+      type: media
+    indexes: []
+    server: full
+    title: taginfo_values_cache
   user_history:
     client: none
     columns: []
@@ -121,7 +157,7 @@ runtime_options:
   server_version: python3-sandbox
   version: 3
 services:
-- client_config: {enable_v2: false}
+- client_config: {enable_split: true, enable_v2: true}
   server_config: {}
   source: /runtime/services/tables.yml
 - client_config: {allow_remember_me: true, allow_signup: true, confirm_email: false, enable_automatically: true, mfa_timeout_days: 0, remember_me_days: 365, require_mfa: false, require_secure_passwords: false, use_email: true, use_facebook: false, use_google: true}
