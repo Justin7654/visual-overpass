@@ -22,8 +22,8 @@ class Home(HomeTemplate):
                    "profile icon on the top right of the home screen.")
     local_storage["visited"] = True
     self.ruleset_repeating_panel.add_event_handler('x-delete-ruleset', self.delete_ruleset)
+    # Setup the account button
     self.account_button.popover(content=accountInfo(), placement="auto", trigger="click")
-    anvil.users
   def loadRulesets(self, data):
     self.ruleset_repeating_panel.items = data
     if len(data) == 0:
