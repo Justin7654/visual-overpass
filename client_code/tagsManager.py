@@ -27,12 +27,15 @@ def getKeyList():
   return keyList
 
 def getValueList(key):
-  if key not in keyList:
-    print(f'Not requesting values since key "{key}" is not in keylist')
-    return
-  if valueLists.get(key) is None:
-    valueLists[key] = anvil.server.call_s("getValueListForKey", key)
-  return valueLists[key]
+  try:
+    if key not in keyList:
+      print(f'Not requesting values since key "{key}" is not in keylist')
+      return
+    if valueLists.get(key) is None:
+      valueLists[key] = anvil.server.call_s("getValueListForKey", key)
+    return valueLists[key]
+  except anvil.server.ExecutionTerminatedError as err:
+    print("Error getting value list! "+err);
 
 #Need to put inside a try statement or else designer wont work in forms where this is imported
 if len(keyList) == 0:
