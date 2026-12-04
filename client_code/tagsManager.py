@@ -26,8 +26,7 @@ def tryGetKeyList():
     tryGetKeyListBackoff *= 2
     
   #Call the server function with non blocking
-  #call_async("getKeyList").on_result(_ResultHandler, _ErrorHandler)
-  anvil.server.call("getKeyList")
+  call_async("getKeyList").on_result(_ResultHandler, _ErrorHandler)
 
 def keyListLoaded():
   return len(keyList) > 0
@@ -41,7 +40,11 @@ def getValueList(key):
       print(f'Not requesting values since key "{key}" is not in keylist')
       return
     if valueLists.get(key) is None:
-      valueLists[key] = anvil.server.call_s("getValueListForKey", key)
+      try:
+        valueLists[key] = anvil.server.call_s("getValueListForKey", key)
+      except anvil.server.RuntimeUnavailableError as err:
+        print("Failed to get autocomplete values for key. ",type(err),":",str(err))
+        return []
     return valueLists[key]
   except anvil.server.ExecutionTerminatedError as err:
     print("Error getting value list!",err)

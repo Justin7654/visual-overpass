@@ -49,5 +49,4 @@ def getValueListForKey(key):
 def isCacheExpired(record, expireDays):
   cacheAge = datetime.now(timezone.utc) - record["timestamp"]
   print("Cache age: ",cacheAge)
-  return cacheAge >= timedelta(minutes=5)
-  #return cacheAge >= timedelta(days=expireDays)
+  return cacheAge >= timedelta(days=expireDays)
