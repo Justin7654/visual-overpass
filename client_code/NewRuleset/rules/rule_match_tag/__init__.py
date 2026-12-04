@@ -25,10 +25,10 @@ class rule_match_tag(rule_match_tagTemplate):
       self.key.text = lastTag["key"]
       self.value.text = lastTag["value"]
       self.notSwitch.checked = lastTag["not"]
-      defer(self.key_change, 4)
+      defer(self.key_change, 3) #Updates key suggestions
       self.value_change()
       self.notSwitch_change()
-      defer(self.key_lost_focus, 3)
+      defer(self.key_lost_focus, 4) #Updates value suggestions
     # Any code you write here will run before the form opens.
 
   def key_change(self, **event_args):
