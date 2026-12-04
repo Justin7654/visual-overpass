@@ -58,14 +58,32 @@ def cancelQuary(task):
 
 @anvil.server.background_task()
 def runQuaryTask(quaryText, outMode, user):
-  import overpass
+  try:
+    import overpass
+    import json
 
-  quaryText += f'out {outMode};'
-  print("Final queryText vlaue before handing to overpass library: "+quaryText)
-  api = overpass.API(user_agent="VisualOverpassAnvilApp/1.0 (justinolsen2007@gmail.com)", timeout=999, debug=True)
-  response = api.get(quaryText, verbosity=outMode, responseformat="json", build=False)
+    # Debugging when JSON fails
+    _orig_loads = json.loads
 
-  return uploudQueryDataOutput(response, user)
+    def safe_loads(s, *args, **kwargs):
+        try:
+            return _orig_loads(s, *args, strict=False, **kwargs)
+        except json.JSONDecodeError as e:
+            print(f"JSON Error: {e}")
+            print("Around error:", repr(s[max(0, e.pos - 100):e.pos + 100]))
+            print("End of response:", repr(s[-300:]))
+            raise
+
+    overpass.api.json.loads = safe_loads
+
+
+    quaryText += f'out {outMode};'
+    print("Final queryText vlaue before handing to overpass library: "+quaryText)
+    api = overpass.API(user_agent="VisualOverpassAnvilApp/1.0 (justinolsen2007@gmail.com)", timeout=999, debug=True)
+    response = api.get(quaryText, verbosity=outMode, responseformat="json", build=False)
+    return uploudQueryDataOutput(response, user)
+  except Exception as err:
+    raise Exception(type(err).__name__ + ": "+str(err))
 
 @anvil.server.callable()
 def uploudQueryDataOutput(response, user):
@@ -95,10 +113,9 @@ def generateGeoJson(data):
     result = osm2geojson.json2geojson(data, log_level='ERROR')
     print("Packaging to BlobMedia")
     return anvil.BlobMedia("application/geo+json", compression.encode_dict_to_byte(result))
-  except KeyError as err:
+  except KeyError:
     #KeyError: 'lon' at /home/anvil/.env/lib/python3.10/site-packages/osm2geojson/main.py, line 186
     # ^ This means the json doesn't contain location data
-    print("Error converting to geojson:",str(err))
     return None
 
 @anvil.server.callable

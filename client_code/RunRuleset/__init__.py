@@ -9,6 +9,8 @@ import time
 import json
 from .. import ruleParser
 from anvil_extras import non_blocking
+import traceback
+import re
 
 
 class RunRuleset(RunRulesetTemplate):
@@ -18,46 +20,65 @@ class RunRuleset(RunRulesetTemplate):
 
     # Any code you write here will run before the form opens.
     self.progress = []
+    self.progressStartTime = time.time()
     self.dots = 0
     self.structure = structure
     self.topIncludes = topIncludes
+    self.outputOptions = {"mode":"body","recurse_down":True}
+    self.searchAreaItems = {"mode":"global", "locationName":"","mapBounds":""}
 
   def form_show(self, **event_args):
     #Get the output mode
     self.loading.visible = False
-    options = {"mode":"body","recurse_down":True}
-    promptForm = OutModeSelector(item=options)
+
+    # Show the options for the query
+    self.show_output_options()
+    self.show_area_selector()
+
+    # Start the query
+    self.start_run()
+
+  def show_output_options(self):
+    promptForm = OutModeSelector(item=self.outputOptions)
     chooseDefault = alert(content=promptForm, large=True, dismissible=False, buttons=[("Select",False),("Choose for me",True)])
     if chooseDefault:
-      options = {"mode":"body","recurse_down":True}
-    
-    #Get the search area
-    searchAreaItems = {"mode":"global", "locationName":"","mapBounds":""}
-    promptForm = AreaSelector(item=searchAreaItems)
+      self.outputOptions = {"mode":"body","recurse_down":True}
+
+  def show_area_selector(self):
+    promptForm = AreaSelector(item=self.searchAreaItems)
     alert(content=promptForm, large=True, dismissible=False, buttons=[("Continue")])
-    areaMode = searchAreaItems["mode"]
-    
+  
+  def start_run(self):
     #Start processing
+
+    # Setup stage
     self.loading.visible = True
+    self.progressStartTime = time.time()
+    self.dots = 0
+    self.abort.text = "Abort"
+    self.retry_button.visible = False
+    self.progressDots.interval = 0.3
+    self.clearProgress()
+    
     #Decompress structure if needed
     if str(type(self.structure)) == "<class 'anvil.LazyMedia'>":
       self.addProgress("Decompressing")
       self.structure = anvil.server.call("decompress_dict", self.structure)
       self.appendLastProgress("... done")
+
+    # Parse the structure
     print("------------- PARSING STRUCTURE ----------------")
     self.addProgress("Parsing structure")
-    startTime = time.time()
     #Add a rescurse statement at the end to get nodes inside ways and then the out mode
     parsed =  ruleParser.parse(self.structure, self.topIncludes, [])
-    totalTime = (time.time() - startTime)*1000
-    self.appendLastProgress(f'... done ({totalTime:.0f}ms)')
+    self.appendLastProgress('... done')
     print("Parse final result:", parsed, sep="\n")
     #Modify the parsed string to include a recurse down if selected
-    if options["recurse_down"]:
+    if self.outputOptions["recurse_down"]:
       parsed += '(._;>;);'
-    if areaMode == "bbox":
-      parsed = f'[out:json][bbox:{searchAreaItems["mapBounds"]}];'+parsed
-    elif areaMode == "location":
+    if self.searchAreaItems["mode"] == "bbox":
+      parsed = f'[out:json][bbox:{self.searchAreaItems["mapBounds"]}];'+parsed
+    elif self.searchAreaItems["mode"] == "location":
       print("Location mode")
     else:
       parsed = '[out:json];'+parsed
@@ -67,13 +88,9 @@ class RunRuleset(RunRulesetTemplate):
 
     try:
       with anvil.server.no_loading_indicator:
-        self.task = anvil.server.call("runQuary", parsed, options["mode"], anvil.users.get_user())
+        self.task = anvil.server.call("runQuary", parsed, self.outputOptions["mode"], anvil.users.get_user())
     except anvil.server.RuntimeUnavailableError as err:
-      self.progressDots.interval = 0
-      self.appendLastProgress("... "+str(err))
-      print(err)
-      self.loading.visible = False
-      return
+      return self.start_error(str(err))
     
     #Set up the timer to repeatedly check if its done
     self.appendLastProgress("... done")
@@ -81,38 +98,64 @@ class RunRuleset(RunRulesetTemplate):
     self.recheckTask.interval = 0.5
   
   def onTaskSuccess(self, resultLocation):
-    self.appendLastProgress("... done")
-    self.addProgress("Receiving data")
-    self.resultFile = anvil.server.call_s("getDataOutput", resultLocation)
-    self.result = self.parse_file(self.resultFile)
-    self.appendLastProgress("... done")
-    self.addProgress("Processing results")
-    #Check for errors
-    if self.result.get("remark") is not None:
-      return self.start_error(self.result["remark"])
-    else:
-      print("No remark found")
-    #Generate geoJSON
-    self.geojsonFile = anvil.server.call_s('generateGeoJson', self.resultFile)
-    print("Received geojson")
-    self.geojson = self.parse_file(self.geojsonFile)
-    open_form("RulesetResult", json=self.result, geojson=self.geojson, jsonMedia=self.resultFile, geojsonMedia=self.geojsonFile)
+    try:
+      self.appendLastProgress("... done")
+      self.addProgress("Receiving data")
+      self.resultFile = anvil.server.call_s("getDataOutput", resultLocation)
+      try:
+        self.result = self.parse_file(self.resultFile)
+      except Exception as err:
+        traceback.print_exception(err)
+        return self.start_error(type(err).__name__+": "+str(err))
+      
+      # Check for errors in the result
+      if self.result is None:
+        return self.start_error("Error: Parsed JSON file is empty")
+      if self.result.get("remark") is not None:
+        return self.start_error(self.result["remark"])
+      self.appendLastProgress("... done")
+      self.addProgress("Processing results")
+      #Generate geoJSON
+      self.geojsonFile = anvil.server.call_s('generateGeoJson', self.resultFile)
+      print("Received geojson")
+      if self.geojsonFile is not None:
+        self.geojson = self.parse_file(self.geojsonFile)
+      else:
+        self.geojson = None
+      open_form("RulesetResult", json=self.result, geojson=self.geojson, jsonMedia=self.resultFile, geojsonMedia=self.geojsonFile)
+    except Exception as err:
+      traceback.print_exception(err)
+      return self.start_error(type(err).__name__ + ": "+str(err))
 
   def onTaskFail(self):
-    self.appendLastProgress("... "+self.errMessage)
-    self.loading.visible = False
-    self.progressDots.interval = 0
+    self.start_error(self.errMessage)
     #self.addProgress("Attempting alternate method") #Use users browser to send request
   
   def addProgress(self, text):
+    # Add how long it took for the last one to complete
+    if self.progressStartTime is not None and len(self.progress) > 0:
+      totalSec = (time.time() - self.progressStartTime)
+      totatMs = totalSec*1000
+      if totalSec < 1 and False:
+        self.progress[-1] += f' ({totatMs:.0f}ms)'
+      else:
+        self.progress[-1] += f' ({totalSec:.2f}s)'
+    
+    # Append this
     self.progress.append(text)
     self.progressText.text = "\n".join(self.progress)
-  def appendLastProgress(self, text):
+
+    # Start this timer
+    self.progressStartTime = time.time()
+  def appendLastProgress(self, text, appendTime=True):
     self.progress[-1] += text
     self.progressText.text = "\n".join(self.progress)
   def editLastProgress(self, text):
     self.progress[-1] = text
     self.progressText.text = "\n".join(self.progress)
+  def clearProgress(self):
+    self.progress = []
+    self.progressText.text = ""
 
   def recheckTask_tick(self, **event_args):
     if self.task is None:
@@ -135,12 +178,10 @@ class RunRuleset(RunRulesetTemplate):
         try:
           task.get_error()
         except Exception as err:
-          errType = type(err).__name__
           msg = str(err)
-          fullMsg = errType + ": " + msg
-          Notification("A "+errType+" error occured: "+msg,title="error",style="warning",timeout=15).show()
-          self.errMessage = fullMsg
-          print(fullMsg)
+          Notification("A "+msg+" error occured: "+msg,title="error",style="warning",timeout=15).show()
+          self.errMessage = msg
+          print(msg)
       elif state == "killed":
         Notification("Quary task was killed",title="error",style="warning",timeout=4).show()
         self.errMessage = "Quary task was killed"
@@ -176,11 +217,20 @@ class RunRuleset(RunRulesetTemplate):
     print("Error:",errorText)
     self.appendLastProgress("... "+errorText)
     self.progressDots.interval = 0
+    self.loading.visible = False
     self.abort.text = "Exit"
+    self.retry_button.visible = True
 
   def parse_file(self, file):
-    try:
-      return json.loads(file.get_bytes().decode('utf-8'))
-    except AttributeError as err: #If the file isn't a file and doesn't have get_bytes
-      print("Could not parse file:",str(err))
-      return None
+    # Possible errors:
+    # - AttributeError: When the file isn't a file and doesn't have get_bytes
+    # - json.JSONDecodeError: When the JSON is wrong
+    decoded_json_text = file.get_bytes().decode('utf-8')
+    # Clean the text from characters which will cause it to error
+    # Remove ASCII control characters (0x00–0x1F) before parsing
+    cleaned_text = re.sub(r'[\x00-\x1f]+', '', decoded_json_text)
+    return json.loads(cleaned_text)
+
+  @handle("retry_button", "click")
+  def retry_button_click(self, **event_args):
+    self.start_run()
