@@ -61,7 +61,7 @@ def getValueListForKey(key):
   values = [item['value'] for item in page1[:MAX_AMOUNT] if 'value' in item and item['count'] > MIN_COUNT]
 
   # Update the cache
-  compressedValues = compression.compress_dict(values)
+  compressedValues = compression.compress_dict(values, level=20)
   if foundCache is None:
     print("getValueListForKey: added new cache record")
     app_tables.taginfo_values_cache.add_row(
