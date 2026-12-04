@@ -57,6 +57,7 @@ class RunRuleset(RunRulesetTemplate):
     self.dots = 0
     self.abort.text = "Abort"
     self.retry_button.visible = False
+    self.progressDots.interval = 0.3
     self.clearProgress()
     
     #Decompress structure if needed

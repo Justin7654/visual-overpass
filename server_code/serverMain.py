@@ -60,7 +60,23 @@ def cancelQuary(task):
 def runQuaryTask(quaryText, outMode, user):
   try:
     import overpass
-  
+    import json
+
+    # Debugging when JSON fails
+    _orig_loads = json.loads
+
+    def safe_loads(s, *args, **kwargs):
+        try:
+            return _orig_loads(s, *args, strict=False, **kwargs)
+        except json.JSONDecodeError as e:
+            print(f"JSON Error: {e}")
+            print("Around error:", repr(s[max(0, e.pos - 100):e.pos + 100]))
+            print("End of response:", repr(s[-300:]))
+            raise
+
+    overpass.api.json.loads = safe_loads
+
+
     quaryText += f'out {outMode};'
     print("Final queryText vlaue before handing to overpass library: "+quaryText)
     api = overpass.API(user_agent="VisualOverpassAnvilApp/1.0 (justinolsen2007@gmail.com)", timeout=999, debug=True)
