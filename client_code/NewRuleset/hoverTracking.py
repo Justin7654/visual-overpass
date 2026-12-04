@@ -31,7 +31,6 @@ def onHoverEnd(item):
 def update_colors():
   global default_color
   global enabled
-  print("Update")
 
   if not enabled:
     return
