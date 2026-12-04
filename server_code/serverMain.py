@@ -58,14 +58,16 @@ def cancelQuary(task):
 
 @anvil.server.background_task()
 def runQuaryTask(quaryText, outMode, user):
-  import overpass
-
-  quaryText += f'out {outMode};'
-  print("Final queryText vlaue before handing to overpass library: "+quaryText)
-  api = overpass.API(user_agent="VisualOverpassAnvilApp/1.0 (justinolsen2007@gmail.com)", timeout=999, debug=True)
-  response = api.get(quaryText, verbosity=outMode, responseformat="json", build=False)
-
-  return uploudQueryDataOutput(response, user)
+  try:
+    import overpass
+  
+    quaryText += f'out {outMode};'
+    print("Final queryText vlaue before handing to overpass library: "+quaryText)
+    api = overpass.API(user_agent="VisualOverpassAnvilApp/1.0 (justinolsen2007@gmail.com)", timeout=999, debug=True)
+    response = api.get(quaryText, verbosity=outMode, responseformat="json", build=False)
+    return uploudQueryDataOutput(response, user)
+  except Exception as err:
+    raise Exception(type(err).__name__ + ": "+str(err))
 
 @anvil.server.callable()
 def uploudQueryDataOutput(response, user):
@@ -95,10 +97,9 @@ def generateGeoJson(data):
     result = osm2geojson.json2geojson(data, log_level='ERROR')
     print("Packaging to BlobMedia")
     return anvil.BlobMedia("application/geo+json", compression.encode_dict_to_byte(result))
-  except KeyError as err:
+  except KeyError:
     #KeyError: 'lon' at /home/anvil/.env/lib/python3.10/site-packages/osm2geojson/main.py, line 186
     # ^ This means the json doesn't contain location data
-    print("Error converting to geojson:",str(err))
     return None
 
 @anvil.server.callable

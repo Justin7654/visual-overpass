@@ -16,6 +16,16 @@ components:
   name: abort
   properties: {role: outlined-button, text: Abort}
   type: Button
+- event_bindings: {}
+  layout_properties: {grid_position: 'PJFLXG,ZNRQTE'}
+  name: retry_button
+  properties:
+    icon: ''
+    role: outlined-button
+    text: |
+      Retry
+    visible: false
+  type: Button
 - event_bindings: {tick: progressDots_tick}
   layout_properties: {grid_position: 'TELNYZ,CLSATV'}
   name: progressDots
