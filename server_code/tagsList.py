@@ -1,6 +1,7 @@
 import anvil.server
 from anvil.tables import app_tables
 from datetime import datetime, timedelta, timezone
+import time
 from . import compression
 
 
@@ -10,7 +11,7 @@ def getKeyList():
   currentCache = app_tables.taginfo_keys_cache.get(active=True)
   
   # Check if the cache is expired
-  if currentCache is not None and not isCacheExpired(currentCache, 1):
+  if currentCache is not None and not isCacheExpired(currentCache, 10):
     # Return the row
     print("Using cache")
     cached_keys_media = currentCache['data']
@@ -31,19 +32,45 @@ def getKeyList():
     if currentCache is None:
       app_tables.taginfo_keys_cache.add_row(timestamp=datetime.now(), data=compression.compress_dict(keys), active=True)
     else:
-      currentCache['data'] = compression.compress_dict(keys);
+      currentCache['data'] = compression.compress_dict(keys)
       currentCache['timestamp'] = datetime.now()
     print("Cache updated. Returning results")
     return keys
 
 @anvil.server.callable
 def getValueListForKey(key):
+  # Check if it is in the cache
+  foundCache = app_tables.taginfo_values_cache.get(keyName=key)
+
+  # Check if its not expired
+  if foundCache is not None and not isCacheExpired(foundCache, 30):
+    # Use the cache instead
+    print("getValueListForKey: returning cached list")
+    return compression.decompress_dict(foundCache['data'])
+
+  # Otherwise, query taginfo
+  print("getValueListForKey: returning fresh result")
   import taginfo
   MIN_COUNT = 1000
   MAX_AMOUNT = 50
   
   page1 = taginfo.query.get_page_of_key_values(key, 1)
-  values = [item['value'] for item in page1[:MAX_AMOUNT] if 'value' in item and item['count'] > MIN_COUNT]  
+  values = [item['value'] for item in page1[:MAX_AMOUNT] if 'value' in item and item['count'] > MIN_COUNT]
+
+  # Update the cache
+  compressedValues = compression.compress_dict(values)
+  if foundCache is None:
+    print("getValueListForKey: added new cache record")
+    app_tables.taginfo_values_cache.add_row(
+      timestamp=datetime.now(),
+      keyName=key,
+      data=compressedValues
+    )
+  else:
+    print("getValueListForKey: updated existing cache record")
+    foundCache['timestamp'] = datetime.now()
+    foundCache['data'] = compressedValues
+  
   return values  
 
 def isCacheExpired(record, expireDays):
