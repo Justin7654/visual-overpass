@@ -7,6 +7,7 @@ from ..RunRuleset.AreaSelector import AreaSelector
 from .accountInfo import accountInfo
 from anvil_extras import popover
 from anvil_extras.storage import local_storage
+from anvil_extras.non_blocking import defer
 
 class Home(HomeTemplate):
   def __init__(self, **properties):
@@ -56,9 +57,9 @@ class Home(HomeTemplate):
         return self.ruleset_datagrid_show()
       except (anvil.server.RuntimeUnavailableError, anvil.server.AppOfflineError) as err:
         self.serverFails += 1
-        if self.serverFails <= 2:
+        if self.serverFails <= 4:
           print("Retrying... attempt ",self.serverFails)
-          return self.ruleset_datagrid_show()
+          return defer(self.ruleset_datagrid_show, 1)
         else:
           notifStr = "An error occured while loading your data. Please refresh the page or try again later. This is usually an issue on Anvils side that i can't control.\n\n"+str(type(err))+": "+str(err)
           Notification(notifStr, title="Unexpected Server Error", style="warning", timeout=15).show()
