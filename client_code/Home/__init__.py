@@ -68,9 +68,11 @@ class Home(HomeTemplate):
       self.loadRulesets(result)
 
   def delete_ruleset(self, sender, event_name, item):
+    if self.buttonsBlocked:
+      return
     self.buttonsBlocked = True
-    if not self.buttonsBlocked and confirm(f'Do you really want to delete: {item["name"]}?'):
+    if confirm(f'Do you really want to delete: {item["name"]}?'):
       anvil.server.call("deleteRuleset", item)
       #refresh the Data Grid
       self.ruleset_datagrid_show()
-      self.buttonsBlocked = False
+    self.buttonsBlocked = False
