@@ -4,6 +4,8 @@ from datetime import datetime, timedelta, timezone
 import time
 from . import compression
 
+KEY_CACHE_AGE = 10
+VALUE_CACHE_AGE = 30
 
 @anvil.server.callable
 def getKeyList():  
@@ -11,7 +13,7 @@ def getKeyList():
   currentCache = app_tables.taginfo_keys_cache.get(active=True)
   
   # Check if the cache is expired
-  if currentCache is not None and not isCacheExpired(currentCache, 10):
+  if currentCache is not None and not isCacheExpired(currentCache, KEY_CACHE_AGE):
     # Return the row
     print("Using cache")
     cached_keys_media = currentCache['data']
@@ -34,7 +36,8 @@ def getKeyList():
     else:
       currentCache['data'] = compression.compress_dict(keys)
       currentCache['timestamp'] = datetime.now()
-    print("Cache updated. Returning results")
+    print("Cache updated. Starting cacheCleanup task and returning results")
+    anvil.server.launch_background_task("cleanupCache") #Only doing it when this cache gets invalid (10 days) is a good way to schedule it
     return keys
 
 @anvil.server.callable
@@ -43,7 +46,7 @@ def getValueListForKey(key):
   foundCache = app_tables.taginfo_values_cache.get(keyName=key)
 
   # Check if its not expired
-  if foundCache is not None and not isCacheExpired(foundCache, 30):
+  if foundCache is not None and not isCacheExpired(foundCache, VALUE_CACHE_AGE):
     # Use the cache instead
     print("getValueListForKey: returning cached list")
     return compression.decompress_dict(foundCache['data'])
@@ -75,5 +78,22 @@ def getValueListForKey(key):
 
 def isCacheExpired(record, expireDays):
   cacheAge = datetime.now(timezone.utc) - record["timestamp"]
-  print("Cache age: ",cacheAge)
+  print("Cache age: "+str(cacheAge))
   return cacheAge >= timedelta(days=expireDays)
+
+@anvil.server.background_task()
+def cleanupCache():
+  print("Starting cache cleanup task")
+  
+  # Loop through every cached value
+  cleaned = 0
+  kept = 0
+  for row in app_tables.taginfo_values_cache.search():
+    if isCacheExpired(row, VALUE_CACHE_AGE):
+      print(row['keyName']+"...cleaned")
+      row.delete()
+      cleaned += 1
+    else:
+      print(row['keyName']+"...ok")
+      kept += 1
+  print("taginfo_values_cache cleanup complete. Cleaned "+str(cleaned)+" records and kept "+str(kept))
