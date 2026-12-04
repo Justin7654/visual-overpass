@@ -63,7 +63,10 @@ class RunRuleset(RunRulesetTemplate):
     #Decompress structure if needed
     if str(type(self.structure)) == "<class 'anvil.LazyMedia'>":
       self.addProgress("Decompressing")
-      self.structure = anvil.server.call("decompress_dict", self.structure)
+      try:
+        self.structure = anvil.server.call("decompress_dict", self.structure)
+      except anvil.server.RuntimeUnavailableError as err:
+        return self.start_error("RuntimeUnavailableError: "+str(err))
       self.appendLastProgress("... done")
 
     # Parse the structure
