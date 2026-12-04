@@ -169,7 +169,8 @@ class NewRuleset(NewRulesetTemplate):
       try:
         savedStructure = anvil.server.call("decompress_dict", savedStructure)
       except anvil.server.RuntimeUnavailableError as err:
-        alert("Error communicating with anvil server script. "+type(err)+": "+str(err))
+        alert("Error communicating with anvil server script. "+str(type(err))+": "+str(err))
+        return open_form("Home")
     elif data["savedStructure_legacy"] is not None:
       savedStructure = data["savedStructure_legacy"]
     #Check the top includes

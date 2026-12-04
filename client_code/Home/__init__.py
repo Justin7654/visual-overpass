@@ -60,7 +60,7 @@ class Home(HomeTemplate):
           print("Retrying... attempt ",self.serverFails)
           return self.ruleset_datagrid_show()
         else:
-          notifStr = "An error occured while loading your data. Please refresh the page or try again later. This is usually an issue on Anvils side that i can't control.\n\n"+type(err)+": "+str(err)
+          notifStr = "An error occured while loading your data. Please refresh the page or try again later. This is usually an issue on Anvils side that i can't control.\n\n"+str(type(err))+": "+str(err)
           Notification(notifStr, title="Unexpected Server Error", style="warning", timeout=15).show()
           self.serverFails = 0
           return #self.ruleset_datagrid_show()

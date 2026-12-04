@@ -1,12 +1,14 @@
 import anvil.server
-from compression import zstd
+#from compression import zstd
 import time
+import pyzstd
 
 #Input: Uncompressed bytestring
 #Output: BlobMedia of compressed bytes (application/zstd)
 def compress_bytes(byteData):
   startTime = time.time()
-  compressed = zstd.compress(byteData)#pyzstd.compress(byteData) #Eligable for training?
+  compressed = pyzstd.compress(byteData) #Eligable for training?
+  #compressed = zstd.compress(byteData)
   totalTime = (time.time() - startTime)*1000
   print(f'Compress took {totalTime:.0f}ms')
   #Calculate saved amount
@@ -17,7 +19,8 @@ def compress_bytes(byteData):
 #Input: BlobMedia of compressed bytes (application/zstd)
 #Output: Uncompressed bytestring
 def decompress_to_bytes(blobMedia):
-  original = zstd.decompress(blobMedia.get_bytes()) #pyzstd.decompress(blobMedia.get_bytes())
+  original = pyzstd.decompress(blobMedia.get_bytes())
+  #original = zstd.decompress(blobMedia.get_bytes())
   return original
 
 def compress_dict(data):
