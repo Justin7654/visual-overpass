@@ -24,10 +24,10 @@ def tryGetKeyList():
     print("Error getting key list! ",err)
     defer(tryGetKeyList, tryGetKeyListBackoff)
     tryGetKeyListBackoff *= 2
-    #anvil.alert("Anvil server call error occured when trying to retrieve autocomplete keys. Autocomplete may not function\n"+str(err))
     
   #Call the server function with non blocking
-  call_async("getKeyList").on_result(_ResultHandler, _ErrorHandler)
+  #call_async("getKeyList").on_result(_ResultHandler, _ErrorHandler)
+  anvil.server.call("getKeyList")
 
 def keyListLoaded():
   return len(keyList) > 0
