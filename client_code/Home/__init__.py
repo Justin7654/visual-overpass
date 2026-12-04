@@ -21,7 +21,7 @@ class Home(HomeTemplate):
       # anvil.users.login_with_form(allow_cancel=True, allow_remembered=True, remember_by_default=True)
       if anvil.users.get_user() is None:
         anvil.alert("Loading in anomalous mode. To login in the future, click the "+
-                   "profile icon on the top right of the home screen.")
+                   "profile icon on the top right of the home screen. When you create an account, you do not need to use a real email address.")
     local_storage["visited"] = True
     self.ruleset_repeating_panel.add_event_handler('x-delete-ruleset', self.delete_ruleset)
     # Setup the account button
