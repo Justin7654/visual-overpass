@@ -1,5 +1,6 @@
 from ._anvil_designer import NewRulesetTemplate
 from anvil import *
+import m3.components as m3
 import anvil.users
 import anvil.server
 from datetime import datetime
@@ -165,7 +166,11 @@ class NewRuleset(NewRulesetTemplate):
     topIncludes = data["topLayerIncludeTypes"]
     #Check if this still uses the old structure format
     if savedStructure is not None:
-      savedStructure = anvil.server.call("decompress_dict", savedStructure)
+      try:
+        savedStructure = anvil.server.call("decompress_dict", savedStructure)
+      except anvil.server.RuntimeUnavailableError as err:
+        alert("Error communicating with anvil server script. "+str(type(err))+": "+str(err))
+        return open_form("Home")
     elif data["savedStructure_legacy"] is not None:
       savedStructure = data["savedStructure_legacy"]
     #Check the top includes

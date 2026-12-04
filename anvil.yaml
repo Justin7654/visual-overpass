@@ -17,6 +17,42 @@ db_schema:
     indexes: []
     server: full
     title: data_output
+  taginfo_keys_cache:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      client_hidden: false
+      name: timestamp
+      type: datetime
+    - admin_ui: {order: 1, width: 200}
+      client_hidden: false
+      name: data
+      type: media
+    - admin_ui: {order: -1, width: 200}
+      client_hidden: false
+      name: active
+      type: bool
+    indexes: []
+    server: full
+    title: taginfo_keys_cache
+  taginfo_values_cache:
+    client: none
+    columns:
+    - admin_ui: {order: 0, width: 200}
+      client_hidden: false
+      name: timestamp
+      type: datetime
+    - admin_ui: {order: 1, width: 200}
+      client_hidden: false
+      name: keyName
+      type: string
+    - admin_ui: {order: 2, width: 200}
+      client_hidden: false
+      name: data
+      type: media
+    indexes: []
+    server: full
+    title: taginfo_values_cache
   user_history:
     client: none
     columns: []
@@ -94,10 +130,10 @@ db_schema:
 dependencies:
 - dep_id: dep_803t20b0qsk9h
   resolution_hints: {app_id: C6ZZPAPN4YYF5NVJ, name: Anvil Extras, package_name: anvil_extras}
-  version: {version_tag: v3.0.0}
+  version: {version_tag: v3.6.3}
 - dep_id: dep_svn0zot51dwdba
   resolution_hints: {app_id: 4UK6WHQ6UX7AKELK, name: Material 3 Theme, package_name: m3}
-  version: {version_tag: v1.2.1}
+  version: {version_tag: v1.2.6}
 metadata: {title: Visual Overpass}
 name: Visual Overpass
 native_deps:
@@ -121,7 +157,7 @@ runtime_options:
   server_version: python3-sandbox
   version: 3
 services:
-- client_config: {enable_v2: false}
+- client_config: {enable_split: true, enable_v2: true}
   server_config: {}
   source: /runtime/services/tables.yml
 - client_config: {allow_remember_me: true, allow_signup: true, confirm_email: false, enable_automatically: true, mfa_timeout_days: 0, remember_me_days: 365, require_mfa: false, require_secure_passwords: false, use_email: true, use_facebook: false, use_google: true}

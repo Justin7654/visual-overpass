@@ -1,5 +1,6 @@
 osm2geojson
 geo2kml
 taginfo
-pyzstd==0.16.2
 overpass
+plotly
+backports.zstd

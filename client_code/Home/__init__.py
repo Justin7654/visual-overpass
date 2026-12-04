@@ -1,5 +1,6 @@
 from ._anvil_designer import HomeTemplate
 from anvil import *
+import m3.components as m3
 import anvil.users
 import anvil.server
 from ..RunRuleset.AreaSelector import AreaSelector
@@ -22,8 +23,8 @@ class Home(HomeTemplate):
                    "profile icon on the top right of the home screen.")
     local_storage["visited"] = True
     self.ruleset_repeating_panel.add_event_handler('x-delete-ruleset', self.delete_ruleset)
+    # Setup the account button
     self.account_button.popover(content=accountInfo(), placement="auto", trigger="click")
-    anvil.users
   def loadRulesets(self, data):
     self.ruleset_repeating_panel.items = data
     if len(data) == 0:
@@ -59,8 +60,7 @@ class Home(HomeTemplate):
           print("Retrying... attempt ",self.serverFails)
           return self.ruleset_datagrid_show()
         else:
-          notifStr = "An error occured while loading your data. Please refresh the page or try again later.\
-          \n\nRuntimeUnavailableError: "+str(err)
+          notifStr = "An error occured while loading your data. Please refresh the page or try again later. This is usually an issue on Anvils side that i can't control.\n\n"+str(type(err))+": "+str(err)
           Notification(notifStr, title="Unexpected Server Error", style="warning", timeout=15).show()
           self.serverFails = 0
           return #self.ruleset_datagrid_show()

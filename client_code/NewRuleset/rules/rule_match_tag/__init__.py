@@ -1,7 +1,9 @@
 from ._anvil_designer import rule_match_tagTemplate
 from anvil import *
+import m3.components as m3
 import anvil.server
 from .... import tagsManager
+from anvil_extras.non_blocking import defer
 
 
 class rule_match_tag(rule_match_tagTemplate):
@@ -23,10 +25,10 @@ class rule_match_tag(rule_match_tagTemplate):
       self.key.text = lastTag["key"]
       self.value.text = lastTag["value"]
       self.notSwitch.checked = lastTag["not"]
-      self.key_change()
+      defer(self.key_change, 4)
       self.value_change()
       self.notSwitch_change()
-      self.key_lost_focus()
+      defer(self.key_lost_focus, 3)
     # Any code you write here will run before the form opens.
 
   def key_change(self, **event_args):
