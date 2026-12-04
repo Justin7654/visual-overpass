@@ -231,7 +231,7 @@ class RunRuleset(RunRulesetTemplate):
     decoded_json_text = file.get_bytes().decode('utf-8')
     # Clean the text from characters which will cause it to error
     # Remove ASCII control characters (0x00–0x1F) before parsing
-    cleaned_text = re.sub(r'[\x00-\x1f]+', '', decoded_json_text)
+    #cleaned_text = re.sub(r'[\x00-\x1f]+', '', decoded_json_text)
     return json.loads(cleaned_text)
 
   @handle("retry_button", "click")
