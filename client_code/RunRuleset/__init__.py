@@ -78,7 +78,7 @@ class RunRuleset(RunRulesetTemplate):
     #Set up the timer to repeatedly check if its done
     self.appendLastProgress("... done")
     self.addProgress("Waiting for Overpass API")
-    self.recheckTask.interval = 0.2
+    self.recheckTask.interval = 0.5
   
   def onTaskSuccess(self, resultLocation):
     self.appendLastProgress("... done")
@@ -135,10 +135,12 @@ class RunRuleset(RunRulesetTemplate):
         try:
           task.get_error()
         except Exception as err:
+          errType = type(err).__name__
           msg = str(err)
-          Notification("A error occured: "+msg,title="error",style="warning",timeout=10).show()
-          self.errMessage = msg
-          print(err)
+          fullMsg = errType + ": " + msg
+          Notification("A "+errType+" error occured: "+msg,title="error",style="warning",timeout=15).show()
+          self.errMessage = fullMsg
+          print(fullMsg)
       elif state == "killed":
         Notification("Quary task was killed",title="error",style="warning",timeout=4).show()
         self.errMessage = "Quary task was killed"
